@@ -1,0 +1,691 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.03in,bottom=1in,left=1.02in,right=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{lmodern,microtype,xcolor,titlesec}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{152F46}
+\definecolor{ink}{HTML}{142637}
+\definecolor{teal}{HTML}{006458}
+\definecolor{quiet}{HTML}{415F72}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,pdfauthor={Willy Nilsson},pdfdisplaydoctitle}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.25pt}
+\setlength{\emergencystretch}{1.45em}
+\setlength{\jot}{3pt}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{.68em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{.68em}{}
+\titlespacing*{\section}{0pt}{13pt plus 3pt minus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{4pt}
+\newtheoremstyle{research}{7pt plus 2pt minus 2pt}{6pt}{\itshape}{}{\bfseries\color{navy}}{.}{.46em}{}
+\theoremstyle{research}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\DeclareMathOperator{\Rad}{Rad}
+\DeclareMathOperator{\TV}{TV}
+
+\hypersetup{pdftitle={The linear Kwapien-Schutt inequality does not imply the metric inequality}}
+\title{The linear Kwapie\'n--Sch\"utt inequality does not imply the metric inequality}
+\author{Willy Nilsson}
+\date{December 2026}
+\begin{document}
+\color{ink}
+\begin{center}
+{\small\sffamily\bfseries\color{teal} BANACH SPACE GEOMETRY \qquad METRIC INEQUALITIES\par}
+\vspace{11pt}
+{\fontsize{21}{24}\selectfont\bfseries\color{navy}The linear Kwapie\'n--Sch\"utt inequality\\does not imply the metric inequality\par}
+\vspace{11pt}
+{\large\bfseries Willy Nilsson\par}
+\vspace{3pt}
+{\small\color{quiet}Independent researcher \quad $\cdot$ \quad December 2026\par}
+\end{center}
+
+\begin{abstract}
+We construct a separable real Banach space with the linear
+Kwapie\'n--Sch\"utt property that fails the metric property, answering a
+question of Naor and Schechtman. At every positive even size \(n\), a
+binary-matrix witness forces the metric constant to grow at least as
+\(\sqrt{\log(1+n)}\). The linear inequality also holds for uniform
+permutation selectors. The target can be chosen to have the Schur property
+and to admit a locally Lipschitz coarse embedding of every separable
+metric space with distance growth comparable to \(\sqrt{\log(1+d)}\)
+for \(d\ge 2\). The construction uses dyadic tent tests on signed
+measures and a common packing that controls random signed sums. The
+principal results and their quantitative bounds have been checked locally
+in Lean 4.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Random sums, metric embeddings, Schur property, Kwapie\'n--Sch\"utt inequalities.}
+
+\section{The two inequalities}
+
+All Banach spaces in this paper are real. For a finite list in a Banach
+space write
+\[
+  \Rad(z_1,\ldots,z_n)=\E_\varepsilon
+    \norm{\sum_{j=1}^n\varepsilon_j z_j},
+\]
+where the signs are independent and uniform. Write \([n]=\{1,\ldots,n\}\).
+The linear KS property is the existence of \(C>0\) such that, for every
+positive integer \(n\) and every \(n\times n\) array in the space,
+\begin{equation}\label{eq:linear}
+  \frac1n\sum_i\Rad((z_{ij})_j)
+     \le C\E_J\Rad((z_{i,J_i})_i),
+\end{equation}
+where \(J\) is uniform on \([n]^n\), independently of the signs.
+The permutation version replaces \(J_i\) by \(\sigma(i)\) for a uniform
+permutation \(\sigma\) of \([n]\).
+
+Let \(G_n=\mathbb F_2^{n\times n}\), and let \(e_{ij}\) be its matrix
+units. Set \(r_i=\sum_j e_{ij}\) and \(s(J)=\sum_i e_{i,J_i}\). For a
+map \(F\) on \(G_n\) with values in a normed space define
+\[
+ L_n(F)=\frac1n\sum_i\E_x\norm{F(x+r_i)-F(x)},\qquad
+ S_n(F)=\E_{x,J}\norm{F(x+s(J))-F(x)},
+\]
+with \(x\) uniform and independent of \(J\). Metric KS asks for one
+constant \(D>0\) with \(L_n(F)\le D S_n(F)\) for every positive even
+\(n\) and every \(F\). The permutation form of the linear inequality goes back to work of
+Kwapie\'n and Sch\"utt \cite{KS}. The conventions here are those of
+Naor and Schechtman \cite[Definitions 1.3--1.4]{NS}. On substituting
+\(F(x)=\sum_{i,j}(-1)^{x_{ij}}z_{ij}\), both sides of the metric
+comparison become twice the respective averages in \eqref{eq:linear}.
+The question on page 1099 of \cite{NS}, following Theorem 1.6, asks
+whether the linear property implies the metric property. The trace-class
+question on the same page has a positive answer by the noncommutative
+\(L_1\) theorem of Luo, Wang, and Zhou \cite{LWZ}. Eskenazis and
+Gordin study reverse KS inequalities \cite{EG}.
+
+Our construction uses the same metric space at two stages. At a fixed
+point, a family of distance tents detects a change on each dyadic scale
+below its distance to a second point. This creates a large ratio between
+row flips and selector flips. For the linear inequality the difficulty
+is that different signed sums might choose different tents. Lemma~\ref{lem:packing}
+selects one family that works simultaneously, with an error measured by
+a single weighted Euclidean norm.
+
+Put \(\phi(t)=\sqrt{\log(1+t)}\), with natural logarithm. A coarse
+embedding here is a map whose output distances are bounded on pairs at
+bounded input distance and tend uniformly to infinity as input distance
+tends to infinity.
+
+\begin{theorem}\label{thm:main}
+There are separable Banach spaces \(Z\) and \(W\), with \(W\) Schur,
+such that each has both linear KS inequalities with
+\[
+  C=4(1+\sqrt{20})(2+\sqrt{20})\sqrt{3}.
+\]
+In each space, for every positive even \(n\), some \(F\) satisfies
+\begin{equation}\label{eq:witness}
+ S_n(F)\le 2,\qquad \phi(n)\le \sqrt{\log 2}\,L_n(F).
+\end{equation}
+In particular any valid constant at size \(n\) is at least
+\(\phi(n)/(2\sqrt{\log 2})\), so neither space has metric KS.
+
+Every separable metric space admits a coarse embedding into \(Z\) with
+output distance between \(\phi(d)/2\) and \(6\phi(d)\) for input
+distance \(d\ge 2\). It admits a locally Lipschitz coarse embedding into
+\(W\) with output distance between \(\phi(d)/22\) and \(70\phi(d)\)
+for \(d\ge 2\).
+\end{theorem}
+
+\section{A norm from separated tent tests}\label{sec:norm}
+
+Let \((M,d)\) be a nonempty metric space. For \(l\ge 0\) set
+\(R_l=2^l\) and \(b_{l,c}(y)=(1-d(c,y)/R_l)_+\), where
+\(t_+=\max(t,0)\). A finite packing \(P\) is a family \((P_l)_{l\ge0}\)
+with finitely many centers in total, such that distinct centers in
+\(P_l\) are at distance at least \(4R_l\). There is no separation
+condition between scales. On the vector space of finitely supported zero-mass
+signed measures define
+\begin{equation}\label{eq:norm}
+  \begin{aligned}
+    H_P\lambda&=\left(\sum_y b_{l,c}(y)\lambda(y)\right)_{l,\ c\in P_l},\\
+    N(\lambda)&=\max\left\{\TV(\lambda),\ \sup_P\norm{H_P\lambda}_2\right\},
+      \qquad \TV(\lambda)=\sum_y|\lambda(y)|.
+  \end{aligned}
+\end{equation}
+For an atom difference \(\delta_x-\delta_y\), at most two coordinates
+per scale contribute, each by at most \(\min(1,d(x,y)/R_l)\) in
+absolute value. The sum of their squares is uniformly bounded in \(P\)
+by a convergent geometric tail. Atom differences span the zero-mass
+space. Thus \(N\) is finite there, and it is a norm by the triangle
+inequality for every term and definiteness of total variation. Write
+\(Z(M)\) for its completion. When \(M\) is countable, rational finite
+linear combinations of atoms based at a fixed point are dense.
+
+We use the following specific bounds. If \(x\ne y\) and \(d(x,y)=1\),
+the norm of the difference is exactly \(2\), since the squared tent
+contribution is at most \(2\sum_{l\ge0}4^{-l}=8/3<4\). For a positive
+integer \(n\le d(x,y)\), taking \(x\) as the sole center at scales
+\(0\le l\le\lfloor\log_2 n\rfloor\) yields
+\begin{equation}\label{eq:lower}
+  N(\delta_x-\delta_y)\ge\sqrt{1+\lfloor\log_2 n\rfloor}.
+\end{equation}
+For \(d(x,y)\le 2^m\), where \(m\ge0\) is an integer, the scales below
+\(m\) cost at most \(2m\) in squared norm and the rest at most \(8/3\).
+In particular
+\begin{equation}\label{eq:upper}
+ N(\delta_x-\delta_y)\le\max\{2,\sqrt{4m+8/3}\}.
+\end{equation}
+Using the Lipschitz bound \(d(x,y)/R_l\) at every scale also gives
+\begin{equation}\label{eq:born}
+ N(\delta_x-\delta_y)\le\max\{2,\sqrt{8/3}\,d(x,y)\}.
+\end{equation}
+
+\begin{lemma}\label{lem:perturb}
+Suppose \(t\ge2\) and \(|d(x,y)-t|\le1/2\). Then
+\[
+ \phi(t)\le 2N(\delta_x-\delta_y),
+ \qquad N(\delta_x-\delta_y)\le6\phi(t).
+\]
+\end{lemma}
+\begin{proof}
+For the lower bound take \(k=\lfloor t\rfloor-1\ge1\). Then
+\(k\le d(x,y)\), \(1+t\le(1+k)^2\), and
+\(\log(1+k)\le (1+\lfloor\log_2 k\rfloor)\log 2\).
+Using \(\log 2\le1\) and \eqref{eq:lower} gives the stated bound.
+
+For the upper bound put \(k=\lceil t+1/2\rceil\),
+\(m=1+\lfloor\log_2 k\rfloor\), and \(H=\log(1+t)\).
+Then \(d(x,y)\le2^m\), \(k\le(1+t)^2\), and
+\(H\ge\log 2\ge1/2\). It follows that
+\(m\le1+2H/\log 2\le6H\). Both \(2\) and
+\(\sqrt{4m+8/3}\) are at most \(6\sqrt H\), so apply
+\eqref{eq:upper}.
+\end{proof}
+
+\section{One packing for a spatial probability}\label{sec:packing}
+
+For a probability \(\nu\) with finite support \(S\), define
+\(\norm{\lambda}_\nu^2=\sum_{x\in S}|\lambda(x)|^2/\nu(x)\)
+for measures supported in \(S\). We allow a packing finite at each
+scale in the next lemma, defining its Hilbert norm as the limit of finite
+truncations. It is at most \(N\) by \eqref{eq:norm}.
+
+\begin{lemma}\label{lem:packing}
+There is a packing \(P\) with \(P_l\subseteq S\) for all \(l\)
+such that, simultaneously for every zero-mass \(\lambda\) supported
+in \(S\),
+\[
+ N(\lambda)\le\norm{H_P\lambda}_2+\sqrt{20}\,\norm{\lambda}_\nu.
+\]
+\end{lemma}
+\begin{proof}
+At scale \(l\), consider the points of \(S\) in decreasing order of
+\(\int b_{l,p}\,d\nu\) and retain \(p\) if its distance from every
+earlier retained point is at least \(4R_l\). Write
+\(g_l=1-\sum_{p\in P_l} b_{l,p}\). The positive supports of the retained
+tents are disjoint, so \(0\le g_l\le1\).
+
+For each \(x\in S\), either \(x\) is retained or a retained \(p\)
+has \(d(p,x)<4R_l\) and integral at least that of \(b_{l,x}\).
+In both cases a retained tent with integral at least
+\(\int b_{l,x}\,d\nu\) is supported in the closed ball
+\(B(x,6R_l)\). Therefore
+\[
+ \int_{B(x,6R_l)}g_l\,d\nu
+ \le\int_{B(x,6R_l)}\min\{1,d(x,y)/R_l\}\,d\nu(y).
+\]
+For \(r>0\), at most three dyadic radii are in \([r/6,r]\)
+and the sum of \(r/R_l\) over \(R_l>r\) is at most two. The
+contribution at \(r=0\) vanishes. Summing the last estimate yields
+\begin{equation}\label{eq:slack}
+ \sup_{x\in S}\sum_l\int_{B(x,6R_l)}g_l\,d\nu\le5.
+\end{equation}
+
+Fix any finite packing \(Q\) in \(M\). Approximate its test
+\(b_{l,c}\), for \(c\in Q_l\), by
+\(\sum_{p\in P_l}b_{l,c}(p)b_{l,p}\), and denote the residual
+by \(e_{l,c}\). At each scale the matrix
+\((b_{l,c}(p))_{c\in Q_l,p\in P_l}\) has at most one nonzero entry
+per row and per column, by the separation of both packings. Its
+entries are at most one. Hence the approximation part is a contraction
+of the \(H_P\) coordinates.
+
+Write \(E_{l,c}=\{y:e_{l,c}(y)\ne0\}\). This set lies in the
+\emph{open} ball of radius \(2R_l\) about \(c\), since a nonzero product
+in the approximation requires two distances strictly less than \(R_l\).
+The open balls of radius \(2R_l\) at centers in \(Q_l\) are disjoint.
+Moreover \(|e_{l,c}(y)|\le2g_l(y)\). If no retained tent is positive
+at \(y\), use \(g_l(y)=1\). Otherwise the sole positive retained tent
+has center \(p\), and the difference between \(b_{l,c}(y)\) and
+\(b_{l,c}(p)\) costs at most \(d(y,p)/R_l=g_l(y)\); multiplication
+by \(b_{l,p}(y)\) costs at most another \(g_l(y)\).
+
+For \(x\in E_{l,c}\cap S\), the whole residual support is contained
+in \(B(x,6R_l)\), so
+\(\int |e_{l,c}|^2\,d\nu\le4\int_{B(x,6R_l)}g_l\,d\nu\).
+Cauchy--Schwarz on the nonzero set of each residual, followed by
+\eqref{eq:slack} and disjointness at a given scale, gives
+\[
+ \sum_{l,c}\left|\sum_y e_{l,c}(y)\lambda(y)\right|^2
+ \le \sum_{x\in S}\frac{|\lambda(x)|^2}{\nu(x)}
+       \sum_{l,c:\,x\in E_{l,c}}\int |e_{l,c}|^2\,d\nu
+ \le 20\norm{\lambda}_\nu^2.
+\]
+This bounds the residual part for every \(Q\). Finally
+\(\TV(\lambda)\le\norm{\lambda}_\nu\) by Cauchy--Schwarz and
+\(\nu(S)=1\), proving the claim.
+\end{proof}
+
+\section{Random sums and the linear bound}\label{sec:linear}
+
+For a finite family \(v_i\) in a real Hilbert space, let
+\(A_H^2=\sum_i\norm{v_i}^2\). The second moment of
+\(Y=\norm{\sum_i\varepsilon_i v_i}\) is \(A_H^2\). Its fourth
+moment is
+\(A_H^4+4\sum_{i<j}\langle v_i,v_j\rangle^2\le3A_H^4\).
+H\"older's inequality gives
+\(\E Y^2\le(\E Y)^{2/3}(\E Y^4)^{1/3}\); hence
+\begin{equation}\label{eq:hilbert}
+ A_H/\sqrt3\le\E Y\le A_H.
+\end{equation}
+
+For finitely supported zero-mass measures \(\lambda_i\) put
+\[
+ A=\left(\sum_iN(\lambda_i)^2\right)^{1/2},\qquad
+ B=\sum_x h(x),\qquad h(x)=\left(\sum_i|\lambda_i(x)|^2\right)^{1/2}.
+\]
+We claim that
+\begin{equation}\label{eq:profile}
+ \Rad((\lambda_i)_i)\le(1+\sqrt{20})(A+B),\qquad
+ A+B\le(2+\sqrt{20})\sqrt3\,\Rad((\lambda_i)_i).
+\end{equation}
+If \(B=0\) all measures vanish. Otherwise put \(\nu=h/B\) on
+\(S=\{x:h(x)>0\}\). Then
+\(\sum_i\norm{\lambda_i}_\nu^2=B^2\).
+Take \(P\) from Lemma~\ref{lem:packing} and write
+\(A_P^2=\sum_i\norm{H_P\lambda_i}_2^2\).
+The same packing works for each measure and for every sign sum.
+With \(c=\sqrt{20}\), the lemma and the second moment give
+\(\Rad\le A_P+cB\). The lemma on individual measures and the
+Euclidean triangle inequality give \(A\le A_P+cB\). Since
+\(A_P\le A\), the first inequality of \eqref{eq:profile} follows.
+By \eqref{eq:hilbert}, \(\Rad\ge A_P/\sqrt3\), and using
+\(N\ge\TV\) and the real scalar case at each \(x\) gives
+\(\Rad\ge B/\sqrt3\). Inserting these in \(A+B\le A_P+(1+c)B\)
+gives the second inequality. Equivalently, all applications of
+\(H_P\) can use finite truncations and then pass to the limit;
+there are finitely many input measures and sign sums.
+
+\begin{lemma}\label{lem:selector}
+For a real \(n\times n\) array \((a_{ij})\), \(n\ge1\), set
+\(u_i=(\sum_j a_{ij}^2)^{1/2}\) and
+\(V=(\sum_i a_{i,J_i}^2)^{1/2}\). Under either selector law in
+Section~1,
+\[
+  n^{-1}\sum_i u_i\le4\E_J V.
+\]
+\end{lemma}
+\begin{proof}
+The conclusion is equality before the factor four at \(n=1\).
+For \(n\ge2\), write \(b_i=a_{i,J_i}/u_i\) if \(u_i>0\), and
+\(b_i=0\) otherwise. Every \(J_i\) is uniform. Conditional on
+\(J_i=j\), a distinct \(J_k\) is uniform on \([n]\) for independent
+selectors. For a permutation it is uniform on \([n]\setminus\{j\}\),
+because fixing the one image leaves \((n-1)!\) permutations and
+fixing an allowed second image leaves \((n-2)!\). Thus the conditional
+expectation of \(\sum_{k\ne i} b_k^2\) is at most one under either
+law, since each normalized row has squared sum at most one. Including
+\(b_i^2\le1\), the event \(E=\{\sum_k b_k^2\le4\}\) has conditional
+probability at least \(1/2\) for each \(i,j\) by Markov's inequality.
+
+The terms \(b_i a_{i,J_i}\) are nonnegative and their expected sum
+is \(n^{-1}\sum_i u_i\). Conditioning each term on its selected
+column shows that the expectation of the sum restricted to \(E\) is
+at least half that much. On \(E\), Cauchy--Schwarz bounds the sum by
+\(2V\), giving the result.
+\end{proof}
+
+To deduce \eqref{eq:linear} in \(Z(M)\), start with zero-mass atomic
+arrays \(z_{ij}\). By \eqref{eq:profile} the row average of the
+Rademacher norms is bounded by \((1+c)\) times the row average
+of the profiles \(A+B\). Apply Lemma~\ref{lem:selector} first to
+\((N(z_{ij}))\), then to the entries \((z_{ij}(x))\) at each \(x\).
+The result is at most \(4(1+c)\) times the expected profile of the
+selected list. The second inequality of \eqref{eq:profile} gives the
+constant in Theorem~\ref{thm:main}. Both sides of the linear inequality
+are continuous in the finite array, so it extends to the completion
+under either selector law.
+
+\paragraph{A smaller constant in the written argument.}
+The factor four in Lemma~\ref{lem:selector} can be replaced by $\sqrt2$.
+Put $T=\sum_k b_k^2$ and $w_i=b_i a_{i,J_i}$. We have
+$V\ge\sum_i w_i/\sqrt T$ by Cauchy--Schwarz, interpreting the
+quotients as zero when $T=0$. Given $J_i=j$, the weight $w_i$ is
+constant. If it is positive, $T$ is bounded below by the positive
+number $b_i^2$ and its conditional mean is at most two, as above.
+Convexity of $t\mapsto t^{-1/2}$ gives
+$\E[w_i/\sqrt T\mid J_i=j]\ge w_i/\sqrt2$. This also holds
+when $w_i=0$. Summing gives the improvement.
+
+In the proof of \eqref{eq:profile} we obtained
+$\Rad\le A+cB\le A_P+2cB\le (1+2c)\sqrt3\,\Rad$ with
+$c=\sqrt{20}$. Applying the improved selector estimate to $A+cB$
+therefore gives both linear inequalities with
+$C=\sqrt6(1+2\sqrt{20})$. The larger constant in Theorem~\ref{thm:main}
+is retained for direct comparison with the formal proof.
+
+\section{The common base in \texorpdfstring{\(C[0,1]\)}{C[0,1]}}\label{sec:base}
+
+Write \(C[0,1]=C([0,1],\R)\), with the supremum norm. Each finite
+metric space \(D\) has an explicit isometric copy in \(C[0,1]\).
+Choose continuous piecewise linear tents \(\tau_b\), indexed by
+\(b\in D\), with disjoint positive supports, peak value one, and
+\(0\le\tau_b\le1\). Map \(a\in D\) to
+\(\sum_{b\in D}d(a,b)\tau_b\). The reverse triangle inequality
+bounds the supremum distance by \(d(a,a')\), and evaluating at
+the peak indexed by \(a'\) gives equality.
+
+We recall the metric universality argument, in the form used for the
+formal construction. Given a nonempty separable metric space \(Y\),
+take a dense sequence \((y_i)\), fix \(o_Y=y_0\), and put
+\(r_i=d(y_i,o_Y)\). Let \(K\) be the closure of the vectors
+\[
+  (d(y_i,y)-d(o_Y,y))_i,\qquad y\in Y,
+\]
+in the compact metrizable product \(\prod_i[-r_i,r_i]\).
+For \(y_i,y_j\) the supremum distance between the coordinate
+functions \(k\mapsto k_i\) and \(k\mapsto k_j\) on \(K\) is
+\(d(y_i,y_j)\). The upper bound follows on the generating vectors
+from the reverse triangle inequality and passes to the closure. The
+vector associated to \(y_j\) attains it.
+
+The usual Cantor set \(T\subset[0,1]\) maps continuously onto \(K\).
+For this fact, build a tree of nested nonempty compact sets by covering
+each node with finitely many compact subsets of diameter at most
+\(2^{-m}\) at level \(m\). Such covers come from intersecting closed
+balls with the node. Bound the number of children uniformly at each
+level, duplicating children as necessary so that a fixed block of binary
+digits selects a child. Each infinite path gives a unique point, the
+map is continuous by the diameter bound, and every point has a path.
+The identification of binary sequences with \(T\) uses ternary
+digits zero and two. Pull back the coordinate functions to \(T\)
+along this surjection.
+
+To preserve all supremum distances, extend functions on \(T\) by a
+common partition of unity. On \([0,1]\setminus T\), take a partition
+subordinate to the open sets
+\[
+ U_p=\{t: |t-p|<2\,\operatorname{dist}(t,T)\},\qquad p\in T.
+\]
+These cover by compactness of \(T\), and the complement is a metric
+space, hence admits a locally finite subordinate partition. Extend
+\(f\in C(T,\R)\) by averaging the values \(f(p)\) with these weights
+off \(T\), keeping the original values on \(T\). For \(q\in T\)
+and a positive weight at \(t\), one has \(|p-q|\le3|t-q|\),
+which gives continuity at \(q\). Taking a weighted average contracts
+the supremum difference and restriction back to \(T\) gives the
+reverse bound. The coordinate map therefore embeds the dense sequence
+isometrically into \(C[0,1]\), and extends isometrically to \(Y\)
+by completeness. The empty space has the unique empty embedding.
+
+Equip \(G_n\) with the maximum of the row Hamming distances.
+Choose once and for all a countable dense subset \(M\) of \(C[0,1]\)
+containing an isometric copy \(\iota_n(G_n)\) for each \(n\). For
+instance, adjoin the finite copies to any countable dense set.
+The ambient space is separable, as seen from rational piecewise
+linear functions on rational subdivisions. Give \(M\) the inherited
+supremum metric, fix \(o\in M\), and set \(Z=Z(M)\).
+Writing \(z_x=\delta_x-\delta_o\), use
+\(F(a)=z_{\iota_n(a)}\). A row flip gives \(d(a,a+r_i)=n\), and a selector flip gives
+\(d(a,a+s(J))=1\). Thus \eqref{eq:lower} yields
+\(L_n(F)\ge\sqrt{1+\lfloor\log_2 n\rfloor}\), and the unit-distance
+calculation gives \(S_n(F)=2\). Since
+\(1+n\le2^{1+\lfloor\log_2 n\rfloor}\), these imply
+\eqref{eq:witness}. The actual witnesses exist at every positive size,
+with the even sizes used for the metric KS property.
+
+For coarse universality, embed \(Y\) isometrically into \(C[0,1]\)
+as above and send each image point to some \(p\in M\) within
+\(1/4\), then to \(z_p\). The sampling step changes pairwise
+distances by at most \(1/2\). Lemma~\ref{lem:perturb} yields the
+two large-distance constants for \(Z\), and \eqref{eq:born}
+bounds the output distance on every set of pairs with bounded
+input distance.
+
+\section{The Schur target and its coarse maps}\label{sec:schur}
+
+For \(j\ge0\), let \(X_j\subseteq Z\) be the closed span of the
+\(z_x\) with \(N(z_x)\le2^{j+1}\), and put
+\[
+             W=\left(\bigoplus_{j\ge0}X_j\right)_{\ell_1}.
+\]
+This is a separable Banach space. Its Schur property means that
+weak convergence of sequences implies norm convergence.
+For finite sums of generators with \(x\ne o\),
+\[
+ \sum_x |a_x|\le N\left(\sum_x a_x z_x\right)
+          \le2^{j+1}\sum_x|a_x|.
+\]
+The lower bound follows from total variation on \(M\setminus\{o\}\).
+The coefficient map therefore extends to an isomorphism of \(X_j\)
+with the scalar \(\ell_1\) on the indicated generators.
+
+For completeness, a countable \(\ell_1\)-sum of Schur spaces is
+Schur. If a weakly null sequence has a subsequence of norms at least
+\(\eta>0\), its projections on every finite initial segment converge
+to zero in norm. Choose successively a term whose norm on the already
+used segment is less than \(\eta/8\), and then a cutoff so that its
+tail after the cutoff is less than \(\eta/8\). The retained block has
+norm at least \(3\eta/4\). Norm-one functionals on the disjoint
+blocks that norm these vectors, supplied by Hahn--Banach, combine
+into a bounded functional on the whole sum. Its value on the selected
+terms is at least \(\eta/2\), contradicting weak convergence.
+Taking scalar component spaces proves the needed scalar \(\ell_1\)
+case, so it applies to the \(X_j\) and then to \(W\).
+
+The linear KS estimates restrict to each \(X_j\) with the same
+constant and pass to \(W\) by summing the coordinate inequalities.
+Finite averages commute with the nonnegative sum of the coordinate
+norms. For each fixed \(n\) all the atoms of its witness lie in
+a single \(X_j\), since there are finitely many. Inserting that
+witness in the corresponding coordinate of \(W\) preserves all its
+distances.
+
+\subsection{Annular interpolation}
+
+The annular interpolation also appears in the companion draft
+\emph{Cotype, compression and exact metric universality} \cite{Endpoint}.
+Write \(h(x)=N(z_x)\). For \(2^j\le r\le2^{j+1}\) let
+\(\alpha(r)\in\ell_1(\mathbb N)\) be the affine interpolation from
+the unit vector \(e_j\) to \(e_{j+1}\). Its coefficients form
+a probability vector, and the formulas agree at the endpoints.
+Set \(w_o=0\) and \(w_x=(\alpha_j(h(x))z_x)_j\) for \(x\ne o\);
+here \(h(x)\ge2\) by total variation. A positive coefficient in
+coordinate \(j\) can occur only when \(h(x)\le2^{j+1}\), so the
+vector is in \(W\). The summation map \(W\to Z\) is contractive
+and takes \(w_x\) to \(z_x\). On an interpolation interval
+\([2^j,2^{j+1}]\), the \(\ell_1\) speed is \(2/2^j\le4/u\)
+at radius \(u\) in the interval. Integrating across the finitely
+many intervals between \(s\) and \(r\) yields
+\[
+ s\norm{\alpha(r)-\alpha(s)}_1\le4(r-s),\qquad r\ge s\ge1.
+\]
+For \(r=h(x)\ge s=h(y)\) and \(y\ne o\), split each coordinate
+of \(w_x-w_y\) into
+\(\alpha_j(r)(z_x-z_y)+(\alpha_j(r)-\alpha_j(s))z_y\).
+Since \(r-s\le N(z_x-z_y)\), we obtain
+\begin{equation}\label{eq:annular}
+ N(z_x-z_y)\le\norm{w_x-w_y}_W\le5N(z_x-z_y).
+\end{equation}
+The case of the origin follows directly from the sum of the
+coefficients.
+
+\subsection{Smoothing with normalized tent weights}
+
+Enumerate \(M\) by \((x_k)_{k\ge0}\) and for \(v\in C[0,1]\) define
+\[
+ a_k(v)=2^{-k}(1/4-\norm{v-x_k}_\infty)_+,qquad
+ \mathcal S(v)=\frac{\sum_k a_k(v)w_{x_k}}{\sum_k a_k(v)}.
+\]
+The denominator is positive by density. Each \(a_k\) is bounded
+by \(2^{-k}/4\) and has Lipschitz constant at most \(2^{-k}\).
+For \(v\) in the unit ball around any fixed \(v_0\), the active
+samples are uniformly bounded in distance from one fixed sample
+within \(1/4\) of \(v_0\). Equations \eqref{eq:born} and
+\eqref{eq:annular} then bound their lifts uniformly in norm.
+Consequently the numerator is a locally uniformly convergent sum and
+is locally Lipschitz: for two points in that ball only terms active
+at one of them need be counted, and their Lipschitz constants are
+bounded by a fixed constant times \(2^{-k}\). The denominator is
+Lipschitz and locally bounded away from zero. This proves local
+Lipschitz continuity of \(\mathcal S\).
+
+Two active samples at one input have distance at most \(1/2\);
+their atom difference has norm at most two by \eqref{eq:born}.
+By \eqref{eq:annular} the corresponding lifts are within ten, so
+\(\mathcal S(v)\) is within ten of every sample lift active at \(v\).
+If \(\norm{v-v'}_\infty\ge1\), the positive supports of the two
+weight families are disjoint as subsets of \(M\). Assign sign
+\(+1\) on the active sample points at \(v\) and \(-1\) elsewhere
+in \(M\). Pairing an atomic measure against this function is bounded
+by \(\TV\), hence extends to \(Z\) with norm at most one. After
+the contractive summation from \(W\), the functional takes values
+\(1-\mathrm{sign}(o)\) and \(-1-\mathrm{sign}(o)\) on the two
+averages. Thus \(\norm{\mathcal S(v)-\mathcal S(v')}_W\ge2\).
+
+Take one active sample at each input. Their distance differs from
+\(d=\norm{v-v'}_\infty\) by at most \(1/2\). The difference
+between the output distance and the distance between the two sample
+lifts is at most twenty. Together with \eqref{eq:born} and
+\eqref{eq:annular}, this bounds the output distance on pairs at bounded
+input distance. For \(d\ge2\), writing
+\(D=\norm{\mathcal S(v)-\mathcal S(v')}_W\), Lemma~\ref{lem:perturb}
+and \eqref{eq:annular} give
+\[
+  \phi(d)\le 2(D+20)\le22D,qquad
+  D\le30\phi(d)+20\le70\phi(d).
+\]
+We used \(D\ge2\) and \(\phi(d)\ge1/2\). Precomposition with the
+isometric embedding into \(C[0,1]\) proves the assertion for every
+separable metric space and completes Theorem~\ref{thm:main}.
+
+\section*{Contribution disclosure}
+Willy Nilsson supplied the research drafts, directed the investigation,
+and set the scope of the verification and manuscript. OpenAI
+ChatGPT/Codex made substantial contributions to the technical proof
+development and checking, the Lean formalization and local kernel replay,
+and the writing and editing of this manuscript. The author takes
+responsibility for this article. An \href{https://github.com/WillyNilsson/ResearchReplay/blob/887c3caff275e5b94bb18ddc52ac112f6fc46111/banach-geometry/embeddings/source/ks.tex}{earlier draft}
+was released through ResearchReplay.
+
+\appendix
+\section{Correspondence with the Lean development}\label{sec:lean}
+
+The declarations below use the namespace \texttt{KSPaper} unless
+otherwise noted. The interval construction is in
+\texttt{KSIntervalSeparation.lean}, imported by \texttt{KSAll.lean}.
+The latter also imports a variant with a Cantor-space ambient.
+The correspondence below refers to the interval targets of
+Theorem~\ref{thm:main}.
+
+\begin{description}\raggedright
+\item[Norm and common packing.]
+\nolinkurl{packingNorm} defines \eqref{eq:norm} on \texttt{Measure\textsubscript{0}}
+(the finitely supported zero-mass measures).
+\nolinkurl{norm_atom_one}, \nolinkurl{norm_atom_log_lower},
+\nolinkurl{norm_atom_dyadic_upper} and
+\nolinkurl{atom_perturbed_log} supply the atom estimates.
+\nolinkurl{accumulated_slack}, \nolinkurl{coefficient_contraction} and
+\nolinkurl{error_square_sum} lead to \nolinkurl{common_packing}
+with the same constant \(\sqrt{20}\). Lean uses a supremum of finite
+truncations of this packing.
+
+\item[Random sums and selectors.]
+\nolinkurl{hilbert_rad} and \nolinkurl{random_comparison} give
+\eqref{eq:hilbert} and \eqref{eq:profile}. Independent selectors
+are treated in \nolinkurl{KSSelection.scalar_selection}.
+In the \nolinkurl{Permutation} namespace,
+\nolinkurl{conditional_law} and \nolinkurl{scalar_selection_perm}
+establish the conditional counting law and the factor four,
+and \nolinkurl{scalar_perm_one} isolates the one-column case.
+The proof of uniformity in Lean identifies the counting fibers by
+permutation equivalences.
+The linear deductions are \texttt{measure\textsubscript{0}\_linearKS} and
+\texttt{Permutation.measure\textsubscript{0}\_linearKSPerm}, extended by the two
+completion lemmas.
+
+\item[Interval targets and witnesses.]
+\nolinkurl{finite_isometry_interval} is the disjoint-tent embedding.
+\nolinkurl{exists_isometry_interval} proves metric universality
+through Cantor distance coordinates and a common partition of unity.
+The countable dense base is \nolinkurl{intervalNet}; its metric is
+inherited from \(C[0,1]\).
+\nolinkurl{interval_separation} references \nolinkurl{IntervalTarget}
+and \nolinkurl{IntervalSchurTarget} and gives both linear bounds with a
+common constant, the Schur property of the latter, and
+\eqref{eq:witness} for both, with \(S_n(F)\le2\). The written
+calculation gives equality for the atom witness.
+The annular Schur argument uses \nolinkurl{annulus_hasSchur} and
+\nolinkurl{hasSchur_l1}. The generic bridge to Mathlib's weak topology
+is \nolinkurl{HasSchur.tendsto_weakSpace}.
+
+\item[Coarse maps.]
+\nolinkurl{intervalTarget_coarse_universal} and
+\nolinkurl{intervalSchur_coarse_universal} give maps for any separable
+metric input, bounded output distances on bounded input distances
+and the two-sided estimates of Theorem~\ref{thm:main}.
+The latter includes \nolinkurl{LocallyLipschitz}.
+The underlying interval map is \nolinkurl{intervalSchurMap};
+\nolinkurl{annularLift_bounds} and \nolinkurl{smoothAnnular_log_bounds}
+supply the constants. In the formal lift the height is clamped below
+by one, which affects only the zero atom and gives the same lift there.
+\end{description}
+
+In these results the selector permutation appears only in the
+\emph{linear} inequality. The metric witness uses independent
+selectors as in the original metric KS definition. The distance law
+and the metric lower witness here use \(\sqrt{\log(1+t)}\).
+A separate research draft \cite{KSLog} uses a different norm to
+address logarithmic growth. The present paper is self-contained and
+makes no optimality claim for its compression or constants.
+
+The named interval results were compiled and independently
+kernel-replayed locally with Lean 4.36.0 and Mathlib revision
+\texttt{\small fc4f59e577feb1a4956671bc04ac18aaaf8cd842}.
+The principal axiom checks report only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. These checks are
+local. The \href{https://github.com/WillyNilsson/LinearMetricKS}{companion repository}
+contains all 38 source modules. The improvement of the numerical
+constant in Section~\ref{sec:linear} has a written proof only.
+
+\begin{thebibliography}{9}
+\bibitem{KS}
+S.~Kwapie\'n and C.~Sch\"utt.
+Some combinatorial and probabilistic inequalities and their application to
+Banach space theory II.
+\emph{Studia Mathematica}, 95(2):141--154, 1989.
+\href{https://doi.org/10.4064/sm-95-2-141-154}{doi:10.4064/sm-95-2-141-154}.
+
+\bibitem{NS}
+A.~Naor and G.~Schechtman.
+Pythagorean powers of hypercubes.
+\emph{Annales de l'Institut Fourier}, 66(3):1093--1116, 2016.
+\href{https://doi.org/10.5802/aif.3032}{doi:10.5802/aif.3032}.
+
+\bibitem{LWZ}
+S.~Luo, Y.~Wang, and D.~Zhou.
+Talagrand type and the metric Kwapie\'n--Sch\"utt inequality in
+noncommutative \(L_1\) spaces.
+\href{https://arxiv.org/abs/2610.03407}{arXiv:2610.03407}, version 2, 2026.
+
+\bibitem{EG}
+A.~Eskenazis and M.~Gordin.
+Metric reverse Kwapie\'n--Sch\"utt inequalities.
+\href{https://arxiv.org/abs/2612.16899}{arXiv:2612.16899}, 2026.
+\bibitem{Endpoint} ResearchReplay,
+\href{https://github.com/WillyNilsson/ResearchReplay/blob/887c3caff275e5b94bb18ddc52ac112f6fc46111/banach-geometry/embeddings/source/endpoint.tex}{\emph{Cotype, compression and exact metric universality}}.
+AI-assisted research draft, December 2026.
+\bibitem{KSLog} ResearchReplay,
+\href{https://github.com/WillyNilsson/ResearchReplay/blob/887c3caff275e5b94bb18ddc52ac112f6fc46111/banach-geometry/embeddings/source/kslog.tex}{\emph{Logarithmic compression with the linear Kwapie\'n--Sch\"utt inequality}}.
+AI-assisted research draft, December 2026.
+\end{thebibliography}
+\end{document}

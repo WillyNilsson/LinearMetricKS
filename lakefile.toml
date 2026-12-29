@@ -1,0 +1,51 @@
+name = "LinearMetricKS"
+version = "1.0.0"
+defaultTargets = ["KSAll"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "KSAll"
+roots = [
+  "KSAll",
+  "KSAnnularAverage",
+  "KSAnnularLift",
+  "KSAnnularWeights",
+  "KSAnnuli",
+  "KSBoundedAtomTest",
+  "KSCoarse",
+  "KSCommon",
+  "KSCompletion",
+  "KSCompression",
+  "KSDyadic",
+  "KSError",
+  "KSFull",
+  "KSFullSchur",
+  "KSFullSchurCoarse",
+  "KSFullUniversal",
+  "KSGreedy",
+  "KSIntervalFinite",
+  "KSIntervalSeparation",
+  "KSIntervalUniversal",
+  "KSL1Transfer",
+  "KSLinear",
+  "KSLocalAverage",
+  "KSMetric",
+  "KSMoments",
+  "KSNorm",
+  "KSPacking",
+  "KSPermutationCounting",
+  "KSPermutationLinear",
+  "KSPermutationScalar",
+  "KSRandom",
+  "KSResidual",
+  "KSSchur",
+  "KSSchurSeparation",
+  "KSSelection",
+  "KSSeparation",
+  "KSSlack",
+  "KSUniversal"
+]
